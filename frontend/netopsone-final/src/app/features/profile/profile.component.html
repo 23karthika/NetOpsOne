@@ -1,0 +1,184 @@
+<div class="page">
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (user(); as u) {
+
+    <!-- ── Identity card ──────────────────────────────────────── -->
+    <div class="identity-card">
+      <div class="avatar">{{ initials() }}</div>
+      <div class="identity-info">
+        <div class="identity-name">{{ u.name }}</div>
+        <div class="identity-email">{{ u.email }}</div>
+        <div class="badges">
+          <span class="role-pill role-{{ roleClass() }}">{{ u.role.replace('_', ' ') }}</span>
+          <span class="status-pill"
+                [class.status-active]="u.status === 'ACTIVE'"
+                [class.status-inactive]="u.status === 'INACTIVE'"
+                [class.status-suspended]="u.status === 'SUSPENDED'">
+            {{ u.status }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Update profile ─────────────────────────────────────── -->
+    <div class="panel">
+      <div class="panel-header">
+        <mat-icon class="panel-icon">manage_accounts</mat-icon>
+        <div>
+          <div class="panel-title">Update profile</div>
+          <div class="panel-sub">Name and phone can be changed — email and role are managed by admins</div>
+        </div>
+      </div>
+      <mat-divider></mat-divider>
+
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="form">
+
+        <div class="field-group">
+          <label class="field-label">Full name <span class="req">*</span></label>
+          <mat-form-field appearance="outline" class="fw">
+            <input matInput formControlName="name" placeholder="Your full name">
+            <mat-icon matSuffix>person_outline</mat-icon>
+            @if (pf('name').invalid && pf('name').touched) {
+              <mat-error>
+                @if (pf('name').errors?.['required']) { Name is required. }
+                @else if (pf('name').errors?.['minlength']) { Minimum 6 characters. }
+                @else if (pf('name').errors?.['maxlength']) { Maximum 15 characters. }
+              </mat-error>
+            }
+          </mat-form-field>
+          <span class="hint">Between 6 and 15 characters</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Phone number</label>
+          <mat-form-field appearance="outline" class="fw">
+            <input matInput formControlName="phone" type="tel"
+                   placeholder="10-digit number" maxlength="10">
+            <mat-icon matSuffix>phone_outlined</mat-icon>
+            @if (pf('phone').invalid && pf('phone').touched) {
+              <mat-error>Must be exactly 10 digits.</mat-error>
+            }
+          </mat-form-field>
+          <span class="hint">Exactly 10 digits</span>
+        </div>
+
+        <div class="locked-row">
+          <div class="locked-field">
+            <span class="locked-label">Email address</span>
+            <span class="locked-value">{{ u.email }}</span>
+          </div>
+          <mat-icon class="lock-icon">lock</mat-icon>
+        </div>
+
+        <div class="locked-row">
+          <div class="locked-field">
+            <span class="locked-label">Role</span>
+            <span class="locked-value">{{ u.role.replace('_', ' ') }}</span>
+          </div>
+          <mat-icon class="lock-icon">lock</mat-icon>
+        </div>
+
+        @if (profileMsg()) {
+          <div class="alert" [class.alert-success]="!profileError()" [class.alert-error]="profileError()">
+            <mat-icon>{{ profileError() ? 'error_outline' : 'check_circle_outline' }}</mat-icon>
+            <span>{{ profileMsg() }}</span>
+          </div>
+        }
+
+        <div class="form-footer">
+          <button mat-flat-button color="primary" type="submit"
+                  [disabled]="profileForm.invalid || profileSaving()" class="action-btn">
+            @if (profileSaving()) {
+              <mat-spinner diameter="16"></mat-spinner>
+            } @else {
+              <mat-icon>save</mat-icon>
+            }
+            {{ profileSaving() ? 'Saving…' : 'Save changes' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ── Change password ────────────────────────────────────── -->
+    <div class="panel">
+      <div class="panel-header">
+        <mat-icon class="panel-icon warn-icon">lock_reset</mat-icon>
+        <div>
+          <div class="panel-title">Change password</div>
+          <div class="panel-sub">You will be signed out and need to log in again with the new password</div>
+        </div>
+      </div>
+      <mat-divider></mat-divider>
+
+      <form [formGroup]="pwdForm" (ngSubmit)="changePassword()" class="form">
+
+        <div class="field-group">
+          <label class="field-label">New password <span class="req">*</span></label>
+          <mat-form-field appearance="outline" class="fw">
+            <input matInput [type]="hideNew() ? 'password' : 'text'"
+                   formControlName="newPassword" autocomplete="new-password">
+            <button type="button" mat-icon-button matSuffix
+                    (click)="hideNew.set(!hideNew())" tabindex="-1">
+              <mat-icon>{{ hideNew() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (pf2('newPassword').invalid && pf2('newPassword').touched) {
+              <mat-error>
+                @if (pf2('newPassword').errors?.['required']) { Password is required. }
+                @else if (pf2('newPassword').errors?.['minlength']) { Minimum 8 characters. }
+                @else { Must include uppercase, lowercase, a number and a special character. }
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <div class="strength-row">
+            <div class="strength-track">
+              <div class="strength-fill s-{{ strengthLabel() }}"
+                   [style.width]="strengthPct() + '%'"></div>
+            </div>
+            <span class="strength-label s-{{ strengthLabel() }}">
+              {{ strengthLabel() | titlecase }}
+            </span>
+          </div>
+          <span class="hint">Min 8 chars · uppercase · number · special character</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Confirm new password <span class="req">*</span></label>
+          <mat-form-field appearance="outline" class="fw">
+            <input matInput [type]="hideNew() ? 'password' : 'text'"
+                   formControlName="confirmPassword" autocomplete="new-password">
+            <mat-icon matSuffix>lock_outline</mat-icon>
+            @if (pwdForm.errors?.['mismatch'] && pf2('confirmPassword').touched) {
+              <mat-error>Passwords do not match.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (pwdMsg()) {
+          <div class="alert" [class.alert-success]="!pwdError()" [class.alert-error]="pwdError()">
+            <mat-icon>{{ pwdError() ? 'error_outline' : 'check_circle_outline' }}</mat-icon>
+            <span>{{ pwdMsg() }}</span>
+          </div>
+        }
+
+        <div class="form-footer">
+          <button mat-stroked-button color="warn" type="submit"
+                  [disabled]="pwdForm.invalid || pwdSaving()" class="action-btn">
+            @if (pwdSaving()) {
+              <mat-spinner diameter="16"></mat-spinner>
+            } @else {
+              <mat-icon>lock_reset</mat-icon>
+            }
+            {{ pwdSaving() ? 'Updating…' : 'Change password' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+  }
+
+</div>

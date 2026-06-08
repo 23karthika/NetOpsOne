@@ -1,0 +1,112 @@
+<div class="page">
+  <div class="hdr">
+    <div>
+      <h1>Audit log</h1>
+      <p class="muted">Tamper-evident record of every audited action</p>
+    </div>
+  </div>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" class="sm">
+      <mat-label>Filter by</mat-label>
+      <mat-select [(ngModel)]="filter.kind" (selectionChange)="reset()">
+        <mat-option value="all">All entries</mat-option>
+        <mat-option value="user">By user</mat-option>
+        <mat-option value="resource">By resource type</mat-option>
+        <mat-option value="action">By action</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (filter.kind === 'user') {
+      <mat-form-field appearance="outline" class="sm">
+        <mat-label>User</mat-label>
+        <mat-select [(ngModel)]="filter.value">
+          @for (u of users(); track u.userId) {
+            <!-- FIX: u.name not u.username -->
+            <mat-option [value]="u.userId">{{ u.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    @if (filter.kind === 'resource') {
+      <mat-form-field appearance="outline" class="sm">
+        <mat-label>Resource type</mat-label>
+        <mat-select [(ngModel)]="filter.value">
+          <mat-option value="CapacityPlan">CapacityPlan</mat-option>
+          <mat-option value="Site">Site</mat-option>
+          <mat-option value="Node">Node</mat-option>
+          <mat-option value="Interface">Interface</mat-option>
+          <mat-option value="IncidentTicket">IncidentTicket</mat-option>
+          <mat-option value="FaultReport">FaultReport</mat-option>
+          <mat-option value="User">User</mat-option>
+          <mat-option value="Kpi">Kpi</mat-option>
+          <mat-option value="Report">Report</mat-option>
+        </mat-select>
+      </mat-form-field>
+    }
+
+    @if (filter.kind === 'action') {
+      <mat-form-field appearance="outline" class="sm">
+        <mat-label>Action</mat-label>
+        <mat-select [(ngModel)]="filter.value">
+          <!-- Capacity service actions (stored correctly in DB) -->
+          <mat-option value="SUBMIT_CAPACITY_PLAN">SUBMIT CAPACITY PLAN</mat-option>
+          <mat-option value="APPROVED_CAPACITY_PLAN">APPROVED CAPACITY PLAN</mat-option>
+          <mat-option value="REJECTED_CAPACITY_PLAN">REJECTED CAPACITY PLAN</mat-option>
+          <!-- Aspect-logged actions (raw method names from AuditLoggingAspect) -->
+          <mat-option value="signUp">signUp</mat-option>
+          <mat-option value="signIn">signIn</mat-option>
+          <mat-option value="blockUser">blockUser</mat-option>
+          <mat-option value="updateProfile">updateProfile</mat-option>
+          <mat-option value="approveUser">approveUser</mat-option>
+        </mat-select>
+      </mat-form-field>
+    }
+
+    @if (filter.kind !== 'all') {
+      <button mat-stroked-button (click)="apply()" [disabled]="!filter.value">
+        <mat-icon>filter_alt</mat-icon> Apply
+      </button>
+    }
+  </div>
+
+  <div class="panel">
+    @if (loading()) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+    <table class="dt">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Resource</th>
+          <th>Resource ID</th>
+          <th>Details</th>
+          <th>When</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.auditId) {
+          <tr>
+            <td class="num">{{ r.auditId }}</td>
+            <!-- userName comes from AuditLogMapper.setUserName(user.getName()) -->
+            <td>{{ r.userName || r.userId }}</td>
+            <td>
+              <span class="pill" [class]="actionPillClass(r.action)">
+                {{ r.action }}
+              </span>
+            </td>
+            <td>{{ r.resourceType }}</td>
+            <td class="num">{{ r.resourceId }}</td>
+            <td class="muted">{{ r.details }}</td>
+            <td class="muted">{{ r.timestamp | date:'short' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty">No audit entries match this filter.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

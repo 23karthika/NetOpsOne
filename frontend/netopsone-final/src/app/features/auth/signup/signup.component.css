@@ -1,0 +1,26 @@
+.auth-wrap { display:flex; min-height:100vh; background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 50%,#0f172a 100%); align-items:center; justify-content:center; padding:20px; }
+.auth-card { background:#fff; width:480px; padding:40px; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+.logo-row { display:flex; align-items:center; gap:10px; margin-bottom:24px; justify-content:center; }
+.logo-icon { width:36px; height:36px; border-radius:9px; background:linear-gradient(135deg,#3b82f6,#1d4ed8); display:grid; place-items:center; }
+.logo-icon mat-icon { color:#fff; font-size:18px!important; height:18px!important; width:18px!important; }
+.logo-text { font-size:18px; font-weight:700; color:#0f172a; letter-spacing:-0.02em; }
+h2 { font-size:20px; font-weight:700; color:#0f172a; margin:0 0 4px; }
+.sub { font-size:13px; color:#64748b; margin:0 0 20px; }
+.form-group { margin-bottom:14px; }
+.form-group label { display:block; font-size:12px; font-weight:600; color:#374151; margin-bottom:5px; }
+.form-group input, .form-group select { width:100%; padding:9px 12px; border:1.5px solid #e2e8f0; border-radius:7px; font-size:13px; font-family:'Inter',sans-serif; outline:none; transition:border-color .15s; box-sizing:border-box; background:#fff; }
+.form-group input:focus, .form-group select:focus { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.1); }
+.form-group input.invalid, .form-group select.invalid { border-color:#ef4444; }
+.pw-wrap { position:relative; }
+.pw-wrap input { padding-right:40px; }
+.pw-toggle { position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer; color:#94a3b8; font-size:15px; }
+.err-msg { font-size:11px; color:#ef4444; margin-top:4px; }
+.banner { padding:10px 14px; border-radius:7px; font-size:13px; margin-bottom:16px; }
+.banner.err  { background:#fef2f2; color:#b91c1c; border-left:3px solid #ef4444; }
+.banner.ok   { background:#f0fdf4; color:#15803d; border-left:3px solid #22c55e; }
+.btn-submit { width:100%; padding:11px; background:#2563eb; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; transition:background .15s; margin-top:4px; }
+.btn-submit:hover { background:#1d4ed8; }
+.btn-submit:disabled { background:#93c5fd; cursor:not-allowed; }
+.redirect { text-align:center; margin-top:18px; font-size:13px; color:#64748b; }
+.redirect a { color:#2563eb; font-weight:600; }
+@media(max-width:520px){.auth-card{width:100%;padding:24px;}}

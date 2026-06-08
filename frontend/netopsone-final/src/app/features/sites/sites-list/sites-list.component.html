@@ -1,0 +1,44 @@
+<div class="page">
+  <div class="hdr">
+    <div><h1>Sites</h1><p class="muted">Edge network sites across all regions</p></div>
+    @if (auth.hasRole('ADMIN','MANAGER','NETWORK_ENGINEER')) {
+      <a mat-flat-button color="primary" routerLink="new"><mat-icon>add</mat-icon> New site</a>
+    }
+  </div>
+  <div class="panel">
+    @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
+    <div class="scroll">
+      <table class="dt">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Code</th>
+            <th>Name</th>
+            <th class="hide-xs">Region</th>
+            <th class="hide-xs">Address</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of sites(); track s.siteId) {
+            <tr>
+              <td class="num">{{ s.siteId }}</td>
+              <td><strong>{{ s.siteCode }}</strong></td>
+              <td>{{ s.name }}</td>
+              <td class="hide-xs">{{ s.region || '—' }}</td>
+              <td class="hide-xs ellipsis" [title]="s.address || ''">{{ s.address || '—' }}</td>
+              <td><span class="pill" [class]="'pill-' + (s.status || '').toLowerCase()">{{ s.status }}</span></td>
+              <td style="text-align:right; white-space:nowrap">
+                <a mat-icon-button [routerLink]="[s.siteId]" matTooltip="View"><mat-icon>visibility</mat-icon></a>
+                @if (auth.hasRole('ADMIN','MANAGER','NETWORK_ENGINEER')) {
+                  <a mat-icon-button [routerLink]="[s.siteId,'edit']" matTooltip="Edit"><mat-icon>edit</mat-icon></a>
+                }
+              </td>
+            </tr>
+          } @empty { <tr><td colspan="7" class="empty">No sites yet.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

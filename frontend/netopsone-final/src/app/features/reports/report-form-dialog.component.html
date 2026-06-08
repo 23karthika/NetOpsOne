@@ -1,0 +1,12 @@
+<h2 mat-dialog-title>Generate report</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="col">
+    <mat-form-field appearance="outline"><mat-label>Report type</mat-label><mat-select formControlName="type"><mat-option value="INCIDENT">Incident report</mat-option><mat-option value="CAPACITY">Capacity report</mat-option><mat-option value="SLA">SLA report</mat-option></mat-select>@if(typeDesc()){<mat-hint>{{typeDesc()}}</mat-hint>}</mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Time window</mat-label><mat-select formControlName="window"><mat-option value="7d">Last 7 days</mat-option><mat-option value="30d">Last 30 days</mat-option><mat-option value="90d">Last 90 days</mat-option><mat-option value="1y">Last year</mat-option></mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Title (optional)</mat-label><input matInput formControlName="title" placeholder="e.g. Q2 2026 Incident Summary"></mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">Generate</button>
+  </mat-dialog-actions>
+</form>

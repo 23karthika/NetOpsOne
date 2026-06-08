@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>Submit capacity plan</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="col">
+    <mat-form-field appearance="outline">
+      <mat-label>Site</mat-label>
+      <mat-select formControlName="siteId">
+        @for (s of sites(); track s.siteId) { <mat-option [value]="s.siteId">{{ s.siteCode }} — {{ s.name }}</mat-option> }
+      </mat-select>
+      @if (form.get('siteId')?.touched && form.get('siteId')?.errors?.['required']) { <mat-error>Site required</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Node</mat-label>
+      <mat-select formControlName="nodeId" [disabled]="!form.get('siteId')?.value">
+        @for (n of nodes(); track n.nodeId) { <mat-option [value]="n.nodeId">{{ n.hostname }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Interface</mat-label>
+      <mat-select formControlName="interfaceId" [disabled]="!form.get('nodeId')?.value">
+        @for (i of interfaces(); track i.interfaceId) { <mat-option [value]="i.interfaceId">{{ i.name }} ({{ i.capacityMbps }}Mbps)</mat-option> }
+      </mat-select>
+      @if (form.get('interfaceId')?.touched && form.get('interfaceId')?.errors?.['required']) { <mat-error>Interface required</mat-error> }
+    </mat-form-field>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <mat-form-field appearance="outline">
+        <mat-label>Current capacity (Mbps)</mat-label>
+        <input matInput type="number" formControlName="currentCapacity" min="1">
+        @if (form.get('currentCapacity')?.touched && form.get('currentCapacity')?.errors?.['required']) { <mat-error>Required</mat-error> }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Proposed capacity (Mbps)</mat-label>
+        <input matInput type="number" formControlName="proposedCapacity" min="1">
+        @if (form.get('proposedCapacity')?.touched && form.get('proposedCapacity')?.errors?.['required']) { <mat-error>Required</mat-error> }
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline">
+      <mat-label>Reason</mat-label>
+      <textarea matInput rows="3" formControlName="reason" placeholder="Why is this upgrade needed?"></textarea>
+      @if (form.get('reason')?.touched && form.get('reason')?.errors?.['required']) { <mat-error>Reason required</mat-error> }
+      @if (form.get('reason')?.touched && form.get('reason')?.errors?.['minlength']) { <mat-error>Minimum 10 characters</mat-error> }
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">Submit plan</button>
+  </mat-dialog-actions>
+</form>

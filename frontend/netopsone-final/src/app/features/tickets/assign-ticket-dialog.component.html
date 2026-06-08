@@ -1,0 +1,18 @@
+<h2 mat-dialog-title>Assign ticket #{{ data.ticket.ticketId }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="col">
+    <mat-form-field appearance="outline">
+      <mat-label>Assign to</mat-label>
+      <mat-select formControlName="assignedToId">
+        @for (u of assignees(); track u.userId) {
+          <mat-option [value]="u.userId">{{ u.name || u.email }} — {{ u.role }}</mat-option>
+        }
+      </mat-select>
+      @if (form.get('assignedToId')?.touched && form.get('assignedToId')?.errors?.['required']) { <mat-error>Required</mat-error> }
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">Assign</button>
+  </mat-dialog-actions>
+</form>

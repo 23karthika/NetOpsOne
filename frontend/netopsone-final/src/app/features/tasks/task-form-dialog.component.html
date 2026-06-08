@@ -1,0 +1,35 @@
+<h2 mat-dialog-title><mat-icon>assignment_ind</mat-icon>Assign task</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="col">
+    <mat-form-field appearance="outline">
+      <mat-label>Assign to</mat-label>
+      <mat-select formControlName="userId">
+        @for (u of users(); track u.userId) {
+          <mat-option [value]="u.userId">{{ u.name || u.email }} — {{ u.role }}</mat-option>
+        }
+      </mat-select>
+      @if (form.get('userId')?.touched && form.get('userId')?.errors?.['required']) {
+        <mat-error>Please select a user</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="3" formControlName="description" placeholder="What needs to be done?"></textarea>
+      @if (form.get('description')?.touched && form.get('description')?.errors?.['required']) {
+        <mat-error>Description is required</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Related entity ID (optional)</mat-label>
+      <input matInput type="number" formControlName="relatedEntityId" placeholder="e.g. ticket or fault ID">
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Due date (optional)</mat-label>
+      <input matInput type="date" formControlName="dueDate">
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">Assign</button>
+  </mat-dialog-actions>
+</form>

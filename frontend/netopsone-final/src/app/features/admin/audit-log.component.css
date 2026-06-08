@@ -1,0 +1,19 @@
+/* ── Action pill colours ─────────────────────────────────────── */
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.pill-approve  { background: #dcfce7; color: #166534; }
+.pill-reject   { background: #fee2e2; color: #991b1b; }
+.pill-submit   { background: #dbeafe; color: #1e40af; }
+.pill-login    { background: #f3f4f6; color: #374151; }
+.pill-delete   { background: #fef3c7; color: #92400e; }
+.pill-create   { background: #ede9fe; color: #6d28d9; }
+.pill-update   { background: #fff7ed; color: #c2410c; }
+.pill-default  { background: #f1f5f9; color: #64748b; }

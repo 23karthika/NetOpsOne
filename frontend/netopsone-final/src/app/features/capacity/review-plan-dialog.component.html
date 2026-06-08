@@ -1,0 +1,20 @@
+<h2 mat-dialog-title>
+  <mat-icon [style.color]="data.decision==='APPROVED'?'var(--success-fg)':'var(--danger-fg)'">{{ data.decision==='APPROVED'?'check_circle':'cancel' }}</mat-icon>
+  {{ data.decision==='APPROVED'?'Approve':'Reject' }} plan #{{ data.plan.planId }}
+</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="col">
+    <p class="muted"><strong>{{ data.plan.siteCode || data.plan.siteName }}</strong> · {{ data.plan.currentCapacity }} → {{ data.plan.proposedCapacity }} Mbps</p>
+    <mat-form-field appearance="outline">
+      <mat-label>Comments {{ data.decision==='REJECTED'?'(required)':'(optional)' }}</mat-label>
+      <textarea matInput rows="3" formControlName="comments" [placeholder]="data.decision==='APPROVED'?'Approval notes...':'Reason for rejection...'"></textarea>
+      @if(form.get('comments')?.touched&&form.get('comments')?.errors?.['required']){<mat-error>Comments required when rejecting</mat-error>}
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button mat-flat-button [color]="data.decision==='APPROVED'?'primary':'warn'" type="submit" [disabled]="form.invalid||submitting()">
+      {{ submitting()?'Processing...':(data.decision==='APPROVED'?'Approve':'Reject') }}
+    </button>
+  </mat-dialog-actions>
+</form>

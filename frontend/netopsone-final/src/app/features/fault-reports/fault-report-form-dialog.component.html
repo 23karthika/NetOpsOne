@@ -1,0 +1,48 @@
+<h2 mat-dialog-title><mat-icon>report_problem</mat-icon>Report a fault</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="grid">
+    <mat-form-field appearance="outline">
+      <mat-label>Site</mat-label>
+      <mat-select formControlName="siteId">
+        @for (s of sites(); track s.siteId) {
+          <mat-option [value]="s.siteId">{{ s.siteCode }} — {{ s.name }}</mat-option>
+        }
+      </mat-select>
+      @if (form.get('siteId')?.touched && form.get('siteId')?.errors?.['required']) { <mat-error>Site required</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Severity</mat-label>
+      <mat-select formControlName="severity">
+        @for (s of severities; track s) { <mat-option [value]="s">{{ s }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Node</mat-label>
+      <mat-select formControlName="nodeId" [disabled]="!form.get('siteId')?.value || loadingNodes()">
+        @for (n of nodes(); track n.nodeId) { <mat-option [value]="n.nodeId">{{ n.hostname }}</mat-option> }
+      </mat-select>
+      @if (loadingNodes()) { <mat-hint>Loading nodes...</mat-hint> }
+      @if (form.get('nodeId')?.touched && form.get('nodeId')?.errors?.['required']) { <mat-error>Node required</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Interface</mat-label>
+      <mat-select formControlName="interfaceId" [disabled]="!form.get('nodeId')?.value || loadingIfaces()">
+        @for (i of interfaces(); track i.interfaceId) { <mat-option [value]="i.interfaceId">{{ i.name }} ({{ i.capacityMbps }}Mbps)</mat-option> }
+      </mat-select>
+      @if (loadingIfaces()) { <mat-hint>Loading interfaces...</mat-hint> }
+      @if (form.get('interfaceId')?.touched && form.get('interfaceId')?.errors?.['required']) { <mat-error>Interface required</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="col-span-2">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="3" formControlName="description" placeholder="Describe the fault in detail..."></textarea>
+      @if (form.get('description')?.touched && form.get('description')?.errors?.['required']) { <mat-error>Description required</mat-error> }
+      @if (form.get('description')?.touched && form.get('description')?.errors?.['minlength']) { <mat-error>Minimum 10 characters</mat-error> }
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || resolvingUser()">
+      {{ resolvingUser() ? 'Loading...' : 'Submit fault' }}
+    </button>
+  </mat-dialog-actions>
+</form>

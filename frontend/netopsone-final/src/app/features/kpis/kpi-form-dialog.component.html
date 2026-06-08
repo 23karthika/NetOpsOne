@@ -1,0 +1,16 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit KPI' : 'New KPI' }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="col">
+    <mat-form-field appearance="outline"><mat-label>Name</mat-label><input matInput formControlName="name" placeholder="e.g. Mean Time to Resolve">@if(form.get('name')?.touched&&form.get('name')?.errors?.['required']){<mat-error>Name required</mat-error>}</mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Definition</mat-label><textarea matInput rows="2" formControlName="definition" placeholder="How is this KPI calculated?"></textarea>@if(form.get('definition')?.touched&&form.get('definition')?.errors?.['required']){<mat-error>Definition required</mat-error>}</mat-form-field>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <mat-form-field appearance="outline"><mat-label>Target value</mat-label><input matInput type="number" formControlName="targetValue">@if(form.get('targetValue')?.touched&&form.get('targetValue')?.errors?.['required']){<mat-error>Required</mat-error>}</mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Current value</mat-label><input matInput type="number" formControlName="currentValue"></mat-form-field>
+    </div>
+    <mat-form-field appearance="outline"><mat-label>Reporting period</mat-label><mat-select formControlName="reportingPeriod"><mat-option value="DAILY">Daily</mat-option><mat-option value="WEEKLY">Weekly</mat-option><mat-option value="MONTHLY">Monthly</mat-option><mat-option value="QUARTERLY">Quarterly</mat-option><mat-option value="YEARLY">Yearly</mat-option></mat-select></mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">{{ isEdit ? 'Save' : 'Create' }}</button>
+  </mat-dialog-actions>
+</form>

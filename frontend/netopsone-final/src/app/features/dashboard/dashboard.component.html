@@ -1,0 +1,86 @@
+<div class="page">
+  <div class="hdr">
+    <div>
+      <h1>{{ greeting() }}, {{ userName() }}!</h1>
+      <p class="muted">{{ auth.email() }} · {{ now | date:'EEEE, d MMM · h:mm a' }}</p>
+      <span class="role-badge role-{{ roleClass() }}">{{ auth.role() }}</span>
+    </div>
+  </div>
+
+  @if (loading()) { <mat-progress-bar mode="indeterminate" style="margin-bottom:16px" /> }
+
+  <!-- Stat cards -->
+  @if (!loading() && stats()) {
+    <div class="stats">
+      @for (c of statCards(); track c.label) {
+        <a class="stat" [routerLink]="c.route" [class]="'stat-' + c.color">
+          <div class="stat-top">
+            <mat-icon class="stat-icon">{{ c.icon }}</mat-icon>
+            <span class="stat-label">{{ c.label | uppercase }}</span>
+          </div>
+          <div class="stat-value">{{ c.value }}</div>
+          @if (c.subtitle) { <div class="stat-sub">{{ c.subtitle }}</div> }
+        </a>
+      }
+    </div>
+
+    <!-- Quick actions -->
+    <div class="section-hdr">
+      <h2>Quick actions</h2>
+    </div>
+    <div class="actions-row">
+      @for (a of quickActions(); track a.label) {
+        <a class="action-btn" [routerLink]="a.route">
+          <mat-icon>{{ a.icon }}</mat-icon>
+          <span>{{ a.label }}</span>
+        </a>
+      }
+    </div>
+
+    <!-- Activity / recent sites -->
+    <div class="section-hdr">
+      <h2>{{ activityTitle() }}</h2>
+      <p class="muted">{{ activitySubtitle() }}</p>
+      <a class="view-all" [routerLink]="activityLink()">View all →</a>
+    </div>
+
+    <div class="panel">
+      @if (auth.hasRole('ADMIN') && (stats()?.recentAuditLogs?.length ?? 0) > 0) {
+        @for (log of stats()!.recentAuditLogs; track log.logId) {
+          <div class="activity-row">
+            <mat-icon class="act-icon">{{ actionIcon(log.action) }}</mat-icon>
+            <div class="act-body">
+              <div class="act-title">{{ log.action }} — {{ log.resourceType }}</div>
+              <div class="act-meta muted">{{ log.userName ?? 'System' }} · {{ log.timestamp | date:'short' }}</div>
+            </div>
+          </div>
+        }
+      } @else if (auth.hasRole('ADMIN') && (stats()?.pendingUsersList?.length ?? 0) > 0) {
+        @for (u of stats()!.pendingUsersList; track u.userId) {
+          <div class="activity-row">
+            <mat-icon class="act-icon">person_add</mat-icon>
+            <div class="act-body">
+              <div class="act-title">{{ u.name || u.email }}</div>
+              <div class="act-meta muted">{{ u.role }} · Pending approval</div>
+            </div>
+            <a mat-stroked-button routerLink="/admin/pending-users" class="act-action">Review</a>
+          </div>
+        }
+      } @else {
+        @for (s of stats()!.recentSites; track s.siteId) {
+          <div class="activity-row">
+            <mat-icon class="act-icon">business</mat-icon>
+            <div class="act-body">
+              <div class="act-title">{{ s.name }}</div>
+              <div class="act-meta muted">{{ s.siteCode }} · {{ s.region }}</div>
+            </div>
+            <span class="pill" [class]="'pill-' + (s.status || '').toLowerCase()">{{ s.status }}</span>
+          </div>
+        } @empty {
+          <div class="empty">No sites yet.</div>
+        }
+      }
+    </div>
+
+  }
+</div>

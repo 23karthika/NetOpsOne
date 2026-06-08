@@ -1,0 +1,19 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit interface' : 'Create interface' }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="grid">
+    @if (!isEdit) {
+      <mat-form-field appearance="outline"><mat-label>Site</mat-label><mat-select formControlName="siteId">@for(s of sites();track s.siteId){<mat-option [value]="s.siteId">{{s.siteCode}} — {{s.name}}</mat-option>}</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Node</mat-label><mat-select formControlName="nodeId" [disabled]="!form.get('siteId')?.value">@for(n of nodes();track n.nodeId){<mat-option [value]="n.nodeId">{{n.hostname}}</mat-option>}</mat-select></mat-form-field>
+    }
+    <mat-form-field appearance="outline"><mat-label>Interface name</mat-label><input matInput formControlName="name" placeholder="e.g. Gi0/1">@if(form.get('name')?.touched&&form.get('name')?.errors?.['required']){<mat-error>Name required</mat-error>}</mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Type</mat-label><mat-select formControlName="type"><mat-option value="FIBER">Fiber</mat-option><mat-option value="COPPER">Copper</mat-option><mat-option value="WIRELESS">Wireless</mat-option></mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Capacity (Mbps)</mat-label><input matInput type="number" formControlName="capacityMbps" min="1">@if(form.get('capacityMbps')?.touched&&form.get('capacityMbps')?.errors?.['required']){<mat-error>Required</mat-error>}</mat-form-field>
+    <div></div>
+    <mat-form-field appearance="outline"><mat-label>Admin status</mat-label><mat-select formControlName="adminStatus"><mat-option value="UP">Up</mat-option><mat-option value="DOWN">Down</mat-option></mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Oper status</mat-label><mat-select formControlName="operStatus"><mat-option value="UP">Up</mat-option><mat-option value="DOWN">Down</mat-option><mat-option value="TESTING">Testing</mat-option><mat-option value="UNKNOWN">Unknown</mat-option></mat-select></mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">{{ isEdit ? 'Save changes' : 'Create' }}</button>
+  </mat-dialog-actions>
+</form>

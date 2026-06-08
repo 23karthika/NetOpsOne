@@ -1,0 +1,18 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit node' : 'Create node' }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="grid">
+    @if (!isEdit) {
+      <mat-form-field appearance="outline" class="col-span-2"><mat-label>Site</mat-label><mat-select formControlName="siteId">@for(s of sites();track s.siteId){<mat-option [value]="s.siteId">{{s.siteCode}} — {{s.name}}</mat-option>}</mat-select>@if(form.get('siteId')?.touched&&form.get('siteId')?.errors?.['required']){<mat-error>Site required</mat-error>}</mat-form-field>
+    }
+    <mat-form-field appearance="outline"><mat-label>Hostname</mat-label><input matInput formControlName="hostname" placeholder="e.g. ROUTER-CHN-01">@if(form.get('hostname')?.touched&&form.get('hostname')?.errors?.['required']){<mat-error>Hostname required</mat-error>}</mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Status</mat-label><mat-select formControlName="status"><mat-option value="ONLINE">Online</mat-option><mat-option value="OFFLINE">Offline</mat-option><mat-option value="MAINTENANCE">Maintenance</mat-option><mat-option value="DECOMMISSIONED">Decommissioned</mat-option></mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Model</mat-label><input matInput formControlName="model" placeholder="e.g. Cisco ASR 1001-X"></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Serial number</mat-label><input matInput formControlName="serialNumber"></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Management IP</mat-label><input matInput formControlName="managementIp" placeholder="192.168.1.1"></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Installed at</mat-label><input matInput type="date" formControlName="installedAt"></mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">{{ isEdit ? 'Save changes' : 'Create' }}</button>
+  </mat-dialog-actions>
+</form>
